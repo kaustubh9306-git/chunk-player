@@ -1,0 +1,18 @@
+# Compiled output
+out/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.class
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Chunks generated at runtime
+chunks/
+
+# Maven
+target/

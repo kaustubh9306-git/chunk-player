@@ -1,0 +1,397 @@
+/* ══════════════════════════════════════════════════════════════════
+   Video Chunk Streaming System — Dark Theme Stylesheet
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── Root & Global ─────────────────────────────────────────────── */
+.root {
+    -fx-base: #1a1a2e;
+    -fx-background: #0f0f23;
+    -fx-font-family: "Segoe UI", "Roboto", "Helvetica Neue", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #e0e0e0;
+}
+
+/* ── Main Container ────────────────────────────────────────────── */
+.main-container {
+    -fx-background-color: linear-gradient(to bottom right, #0f0f23, #1a1a2e, #16213e);
+    -fx-padding: 0;
+}
+
+/* ── Header ────────────────────────────────────────────────────── */
+.header {
+    -fx-background-color: linear-gradient(to right, #0f3460, #533483);
+    -fx-padding: 16 24;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 20, 0, 0, 4);
+}
+
+.header-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.header-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: rgba(255, 255, 255, 0.7);
+}
+
+/* ── Video Area ────────────────────────────────────────────────── */
+.video-area {
+    -fx-background-color: #000000;
+    -fx-background-radius: 12;
+    -fx-border-color: #2a2a4a;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-min-height: 280;
+    -fx-pref-height: 320;
+    -fx-effect: dropshadow(gaussian, rgba(83, 52, 131, 0.3), 20, 0, 0, 0);
+}
+
+.buffering-label {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(83, 52, 131, 0.8), 15, 0, 0, 0);
+}
+
+.status-label {
+    -fx-font-size: 16px;
+    -fx-text-fill: rgba(255, 255, 255, 0.8);
+}
+
+.video-placeholder-icon {
+    -fx-font-size: 48px;
+    -fx-text-fill: rgba(255, 255, 255, 0.3);
+}
+
+/* ── Control Buttons ───────────────────────────────────────────── */
+.control-bar {
+    -fx-padding: 12 0;
+    -fx-spacing: 12;
+    -fx-alignment: center;
+}
+
+.control-button {
+    -fx-background-color: linear-gradient(to bottom, #2a2a4a, #1e1e3a);
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 22;
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(83, 52, 131, 0.5);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0, 0, 2);
+}
+
+.control-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #3a3a5a, #2a2a4a);
+    -fx-border-color: rgba(83, 52, 131, 0.8);
+    -fx-effect: dropshadow(gaussian, rgba(83, 52, 131, 0.4), 12, 0, 0, 2);
+}
+
+.control-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #1e1e3a, #2a2a4a);
+}
+
+.play-button {
+    -fx-background-color: linear-gradient(to bottom, #2ecc71, #27ae60);
+    -fx-border-color: #27ae60;
+}
+
+.play-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #3ddc84, #2ecc71);
+    -fx-border-color: #2ecc71;
+    -fx-effect: dropshadow(gaussian, rgba(46, 204, 113, 0.5), 12, 0, 0, 2);
+}
+
+.pause-button {
+    -fx-background-color: linear-gradient(to bottom, #f39c12, #e67e22);
+    -fx-border-color: #e67e22;
+}
+
+.pause-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #f1c40f, #f39c12);
+    -fx-border-color: #f39c12;
+    -fx-effect: dropshadow(gaussian, rgba(243, 156, 18, 0.5), 12, 0, 0, 2);
+}
+
+.stop-button {
+    -fx-background-color: linear-gradient(to bottom, #e74c3c, #c0392b);
+    -fx-border-color: #c0392b;
+}
+
+.stop-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6b6b, #e74c3c);
+    -fx-border-color: #e74c3c;
+    -fx-effect: dropshadow(gaussian, rgba(231, 76, 60, 0.5), 12, 0, 0, 2);
+}
+
+.select-button {
+    -fx-background-color: linear-gradient(to bottom, #3498db, #2980b9);
+    -fx-border-color: #2980b9;
+}
+
+.select-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #5dade2, #3498db);
+    -fx-border-color: #3498db;
+    -fx-effect: dropshadow(gaussian, rgba(52, 152, 219, 0.5), 12, 0, 0, 2);
+}
+
+.control-button:disabled {
+    -fx-opacity: 0.4;
+    -fx-cursor: default;
+}
+
+/* ── Progress Bar ──────────────────────────────────────────────── */
+.progress-section {
+    -fx-padding: 8 0;
+}
+
+.progress-bar {
+    -fx-pref-height: 12;
+    -fx-background-radius: 6;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(to right, #533483, #0f3460, #2ecc71);
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .track {
+    -fx-background-color: #2a2a4a;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+}
+
+.progress-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Section Panels (Cards) ────────────────────────────────────── */
+.section-panel {
+    -fx-background-color: rgba(26, 26, 46, 0.8);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(83, 52, 131, 0.3);
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 10, 0, 0, 3);
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #b39ddb;
+    -fx-padding: 0 0 8 0;
+}
+
+/* ── Buffer Visualization ──────────────────────────────────────── */
+.buffer-slot {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-alignment: center;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.buffer-slot-empty {
+    -fx-background-color: rgba(42, 42, 74, 0.6);
+    -fx-border-color: rgba(83, 52, 131, 0.2);
+    -fx-text-fill: rgba(255, 255, 255, 0.2);
+}
+
+.buffer-slot-filled {
+    -fx-background-color: linear-gradient(to bottom, #3498db, #2980b9);
+    -fx-border-color: #5dade2;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(52, 152, 219, 0.4), 6, 0, 0, 0);
+}
+
+.buffer-slot-playing {
+    -fx-background-color: linear-gradient(to bottom, #2ecc71, #27ae60);
+    -fx-border-color: #3ddc84;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(46, 204, 113, 0.5), 8, 0, 0, 0);
+}
+
+/* ── Chunk Grid Visualization ──────────────────────────────────── */
+.chunk-cell {
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-pref-width: 20;
+    -fx-pref-height: 20;
+    -fx-background-radius: 3;
+    -fx-border-radius: 3;
+    -fx-border-width: 1;
+}
+
+.chunk-pending {
+    -fx-background-color: rgba(42, 42, 74, 0.5);
+    -fx-border-color: rgba(83, 52, 131, 0.2);
+}
+
+.chunk-downloading {
+    -fx-background-color: linear-gradient(to bottom, #f39c12, #e67e22);
+    -fx-border-color: #f1c40f;
+    -fx-effect: dropshadow(gaussian, rgba(243, 156, 18, 0.5), 4, 0, 0, 0);
+}
+
+.chunk-downloaded {
+    -fx-background-color: linear-gradient(to bottom, #3498db, #2980b9);
+    -fx-border-color: #5dade2;
+}
+
+.chunk-playing {
+    -fx-background-color: linear-gradient(to bottom, #2ecc71, #27ae60);
+    -fx-border-color: #3ddc84;
+    -fx-effect: dropshadow(gaussian, rgba(46, 204, 113, 0.4), 4, 0, 0, 0);
+}
+
+.chunk-played {
+    -fx-background-color: linear-gradient(to bottom, #1abc9c, #16a085);
+    -fx-border-color: #1abc9c;
+}
+
+/* ── Network Speed Selector ────────────────────────────────────── */
+.speed-radio {
+    -fx-text-fill: #e0e0e0;
+    -fx-font-size: 13px;
+    -fx-padding: 4 12;
+}
+
+.speed-radio:selected {
+    -fx-text-fill: #b39ddb;
+}
+
+.speed-radio > .radio {
+    -fx-border-color: #533483;
+    -fx-background-color: #1a1a2e;
+}
+
+.speed-radio:selected > .radio > .dot {
+    -fx-background-color: #b39ddb;
+}
+
+/* ── Statistics Cards ──────────────────────────────────────────── */
+.stat-card {
+    -fx-background-color: rgba(42, 42, 74, 0.6);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(83, 52, 131, 0.25);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 12 16;
+    -fx-min-width: 130;
+    -fx-alignment: center;
+}
+
+.stat-card:hover {
+    -fx-background-color: rgba(42, 42, 74, 0.8);
+    -fx-border-color: rgba(83, 52, 131, 0.5);
+}
+
+.stat-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.stat-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: rgba(255, 255, 255, 0.5);
+    -fx-padding: 4 0 0 0;
+}
+
+/* ── Legend ─────────────────────────────────────────────────────── */
+.legend-dot {
+    -fx-min-width: 10;
+    -fx-min-height: 10;
+    -fx-pref-width: 10;
+    -fx-pref-height: 10;
+    -fx-background-radius: 5;
+}
+
+.legend-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Scroll Pane ───────────────────────────────────────────────── */
+.scroll-pane {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: rgba(83, 52, 131, 0.5);
+    -fx-background-radius: 4;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: rgba(83, 52, 131, 0.8);
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+/* ── Tooltip ───────────────────────────────────────────────────── */
+.tooltip {
+    -fx-background-color: rgba(26, 26, 46, 0.95);
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-background-radius: 6;
+    -fx-border-color: rgba(83, 52, 131, 0.5);
+    -fx-border-radius: 6;
+    -fx-padding: 8 12;
+}
+
+/* ── Algorithm Info Panel ──────────────────────────────────────── */
+.algo-panel {
+    -fx-background-color: rgba(15, 52, 96, 0.3);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(52, 152, 219, 0.3);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 12;
+}
+
+.algo-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5dade2;
+}
+
+.algo-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: rgba(255, 255, 255, 0.7);
+    -fx-font-family: "Consolas", "Courier New", monospace;
+}

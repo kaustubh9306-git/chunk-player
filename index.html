@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Chunk Streaming System — DAA Project</title>
+    <meta name="description" content="Interactive simulation demonstrating how modern video streaming platforms play videos in chunks using Queue, Priority Queue, Greedy Algorithm, and Binary Search.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ══════════════════════════════════════════════════════════
+           CSS RESET & GLOBAL
+           ══════════════════════════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-dark: #0a0a1a;
+            --bg-panel: #12122a;
+            --bg-card: #1a1a3e;
+            --bg-card-hover: #222255;
+            --accent-purple: #7c3aed;
+            --accent-purple-light: #a78bfa;
+            --accent-blue: #3b82f6;
+            --accent-blue-dark: #1e40af;
+            --green: #22c55e;
+            --green-dark: #16a34a;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --teal: #14b8a6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #c4b5fd;
+            --text-muted: rgba(255,255,255,0.5);
+            --border-subtle: rgba(124,58,237,0.2);
+            --border-glow: rgba(124,58,237,0.5);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.4);
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           HEADER
+           ══════════════════════════════════════════════════════════ */
+        .header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4c1d95 100%);
+            padding: 28px 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 30px rgba(124,58,237,0.3);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(124,58,237,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(59,130,246,0.1) 0%, transparent 50%);
+            animation: headerGlow 8s ease-in-out infinite;
+        }
+
+        @keyframes headerGlow {
+            0%, 100% { transform: translate(0,0); }
+            50% { transform: translate(-2%, 2%); }
+        }
+
+        .header-content { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+        .header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+        .header h1 span { background: linear-gradient(90deg, #c4b5fd, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header p { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 6px; font-weight: 400; }
+
+        /* ══════════════════════════════════════════════════════════
+           MAIN LAYOUT
+           ══════════════════════════════════════════════════════════ */
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px 24px 48px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        /* ══════════════════════════════════════════════════════════
+           CARD / PANEL
+           ══════════════════════════════════════════════════════════ */
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: border-color var(--transition);
+        }
+
+        .card:hover { border-color: var(--border-glow); }
+        .card-title {
+            font-size: 14px; font-weight: 700; color: var(--text-secondary);
+            margin-bottom: 14px; text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           VIDEO AREA
+           ══════════════════════════════════════════════════════════ */
+        .video-area {
+            background: #000;
+            border-radius: var(--radius);
+            border: 2px solid var(--bg-card);
+            min-height: 260px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(124,58,237,0.15);
+            margin-bottom: 20px;
+        }
+
+        .video-icon { font-size: 56px; opacity: 0.25; }
+        .video-status { font-size: 17px; color: rgba(255,255,255,0.75); margin-top: 12px; font-weight: 500; }
+        .video-info { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+        .buffering-overlay {
+            position: absolute; inset: 0;
+            display: none; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            z-index: 10;
+        }
+
+        .buffering-overlay.active { display: flex; }
+
+        .buffering-text {
+            font-size: 28px; font-weight: 800; color: white;
+            text-shadow: 0 0 30px rgba(124,58,237,0.8);
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.97); }
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           CONTROLS
+           ══════════════════════════════════════════════════════════ */
+        .controls {
+            display: flex; gap: 12px; justify-content: center;
+            flex-wrap: wrap; margin-bottom: 20px;
+        }
+
+        .btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px; font-weight: 700;
+            padding: 11px 24px;
+            border: none; border-radius: var(--radius-sm);
+            cursor: pointer; color: white;
+            transition: all var(--transition);
+            position: relative; overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+        .btn:not(:disabled):hover { transform: translateY(-2px); }
+        .btn:not(:disabled):active { transform: translateY(0); }
+
+        .btn-select { background: linear-gradient(135deg, var(--accent-blue), var(--accent-blue-dark)); }
+        .btn-select:not(:disabled):hover { box-shadow: 0 4px 20px rgba(59,130,246,0.5); }
+        .btn-play { background: linear-gradient(135deg, var(--green), var(--green-dark)); }
+        .btn-play:not(:disabled):hover { box-shadow: 0 4px 20px rgba(34,197,94,0.5); }
+        .btn-pause { background: linear-gradient(135deg, var(--orange), #d97706); }
+        .btn-pause:not(:disabled):hover { box-shadow: 0 4px 20px rgba(245,158,11,0.5); }
+        .btn-stop { background: linear-gradient(135deg, var(--red), #dc2626); }
+        .btn-stop:not(:disabled):hover { box-shadow: 0 4px 20px rgba(239,68,68,0.5); }
+
+        /* ══════════════════════════════════════════════════════════
+           PROGRESS BAR
+           ══════════════════════════════════════════════════════════ */
+        .progress-wrapper { margin-bottom: 20px; }
+        .progress-track {
+            height: 14px;
+            background: var(--bg-card);
+            border-radius: 7px;
+            overflow: hidden;
+            margin: 8px 0 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue), var(--green));
+            border-radius: 7px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 12px rgba(124,58,237,0.4);
+        }
+
+        .progress-text { font-size: 12px; color: var(--text-muted); }
+
+        /* ══════════════════════════════════════════════════════════
+           BUFFER VISUALIZATION
+           ══════════════════════════════════════════════════════════ */
+        .buffer-slots { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+
+        .buffer-slot {
+            width: 40px; height: 40px;
+            border-radius: var(--radius-xs);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: white;
+            transition: all 0.2s ease;
+        }
+
+        .buffer-slot.empty { background: rgba(42,42,74,0.5); border: 1px solid rgba(124,58,237,0.15); }
+        .buffer-slot.filled { background: linear-gradient(135deg, var(--accent-blue), #2563eb); border: 1px solid #60a5fa; box-shadow: 0 0 8px rgba(59,130,246,0.3); }
+        .buffer-slot.playing { background: linear-gradient(135deg, var(--green), var(--green-dark)); border: 1px solid #4ade80; box-shadow: 0 0 10px rgba(34,197,94,0.4); }
+
+        .buffer-labels { display: flex; justify-content: space-between; }
+        .buffer-labels span { font-size: 11px; color: var(--text-muted); }
+
+        /* ══════════════════════════════════════════════════════════
+           CHUNK GRID
+           ══════════════════════════════════════════════════════════ */
+        .chunk-grid { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 12px; }
+
+        .chunk-cell {
+            width: 22px; height: 22px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .chunk-cell.pending { background: rgba(42,42,74,0.45); border: 1px solid rgba(124,58,237,0.12); }
+        .chunk-cell.downloading { background: linear-gradient(135deg, var(--orange), #d97706); border: 1px solid #fbbf24; box-shadow: 0 0 6px rgba(245,158,11,0.4); }
+        .chunk-cell.buffered { background: linear-gradient(135deg, var(--accent-blue), #2563eb); border: 1px solid #60a5fa; }
+        .chunk-cell.playing-chunk { background: linear-gradient(135deg, var(--green), var(--green-dark)); border: 1px solid #4ade80; box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+        .chunk-cell.played { background: linear-gradient(135deg, var(--teal), #0d9488); border: 1px solid var(--teal); }
+
+        .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        /* ══════════════════════════════════════════════════════════
+           NETWORK SPEED
+           ══════════════════════════════════════════════════════════ */
+        .speed-options { display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0 6px; }
+
+        .speed-option {
+            display: flex; align-items: center; gap: 8px;
+            cursor: pointer; font-size: 13px; color: var(--text-primary);
+        }
+
+        .speed-option input[type="radio"] {
+            appearance: none; -webkit-appearance: none;
+            width: 18px; height: 18px;
+            border: 2px solid var(--accent-purple);
+            border-radius: 50%;
+            background: var(--bg-dark);
+            cursor: pointer;
+            position: relative;
+            transition: all var(--transition);
+        }
+
+        .speed-option input[type="radio"]:checked {
+            border-color: var(--accent-purple-light);
+            background: var(--accent-purple);
+            box-shadow: 0 0 10px rgba(124,58,237,0.5);
+        }
+
+        .speed-option input[type="radio"]:checked::after {
+            content: ''; position: absolute;
+            top: 3px; left: 3px;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .speed-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        /* ══════════════════════════════════════════════════════════
+           STATS
+           ══════════════════════════════════════════════════════════ */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+        @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .stat-card {
+            background: rgba(42,42,74,0.5);
+            border: 1px solid rgba(124,58,237,0.18);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            text-align: center;
+            transition: all var(--transition);
+        }
+
+        .stat-card:hover { background: rgba(42,42,74,0.75); border-color: rgba(124,58,237,0.4); }
+        .stat-value { font-size: 24px; font-weight: 800; color: white; }
+        .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        /* ══════════════════════════════════════════════════════════
+           ALGO CARDS
+           ══════════════════════════════════════════════════════════ */
+        .algo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+        @media (max-width: 900px) { .algo-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .algo-card {
+            background: rgba(15,52,96,0.25);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            transition: all var(--transition);
+        }
+
+        .algo-card:hover { border-color: rgba(59,130,246,0.5); background: rgba(15,52,96,0.4); }
+        .algo-card h4 { font-size: 13px; font-weight: 700; color: #93c5fd; margin-bottom: 6px; }
+        .algo-card pre { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.65); line-height: 1.5; white-space: pre-wrap; }
+
+        /* ══════════════════════════════════════════════════════════
+           SIMULATION CONFIG
+           ══════════════════════════════════════════════════════════ */
+        .sim-config { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 10px 0 6px; }
+        .sim-config label { font-size: 13px; color: var(--text-muted); }
+        .sim-config input[type="range"] {
+            -webkit-appearance: none; appearance: none;
+            height: 6px; border-radius: 3px;
+            background: var(--bg-card);
+            outline: none;
+            width: 120px;
+        }
+        .sim-config input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: var(--accent-purple);
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(124,58,237,0.5);
+        }
+        .sim-val { font-size: 13px; font-weight: 600; color: var(--accent-purple-light); min-width: 30px; }
+
+        /* ══════════════════════════════════════════════════════════
+           FOOTER
+           ══════════════════════════════════════════════════════════ */
+        .footer {
+            text-align: center; padding: 20px;
+            font-size: 12px; color: var(--text-muted);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           SCROLLBAR
+           ══════════════════════════════════════════════════════════ */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(124,58,237,0.7); }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="header">
+    <div class="header-content">
+        <h1>🎬 <span>Video Chunk Streaming System</span></h1>
+        <p>Demonstrating Queue, Priority Queue, Greedy Algorithm & Chunk-Based Streaming — DAA Project</p>
+    </div>
+</header>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="container">
+
+    <!-- VIDEO AREA -->
+    <div class="video-area" id="videoArea">
+        <div class="buffering-overlay" id="bufferingOverlay">
+            <span class="buffering-text">⟳ Buffering...</span>
+        </div>
+        <div class="video-icon">▶</div>
+        <div class="video-status" id="videoStatus">Configure simulation and click Play</div>
+        <div class="video-info" id="videoInfo"></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+        <button class="btn btn-play" id="btnPlay" onclick="handlePlay()">▶ Play</button>
+        <button class="btn btn-pause" id="btnPause" onclick="handlePause()" disabled>⏸ Pause</button>
+        <button class="btn btn-stop" id="btnStop" onclick="handleStop()" disabled>⏹ Stop</button>
+        <button class="btn btn-select" id="btnReset" onclick="handleReset()">↻ Reset</button>
+    </div>
+
+    <!-- SIMULATION CONFIG -->
+    <div class="card">
+        <div class="card-title">Simulation Configuration</div>
+        <div class="sim-config">
+            <label>Total Chunks:</label>
+            <input type="range" id="chunkCountSlider" min="10" max="80" value="30" oninput="updateChunkCount()">
+            <span class="sim-val" id="chunkCountVal">30</span>
+            <label style="margin-left:24px;">Chunk Size:</label>
+            <span class="sim-val">512 KB</span>
+        </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrapper">
+        <div class="card-title" style="color: var(--text-secondary); margin-bottom:4px;">Streaming Progress</div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">0% — Waiting to start</div>
+    </div>
+
+    <div class="grid-2">
+        <!-- LEFT COLUMN -->
+        <div>
+            <!-- BUFFER VISUALIZATION -->
+            <div class="card">
+                <div class="card-title">Buffer Queue (FIFO)</div>
+                <div class="buffer-slots" id="bufferSlots"></div>
+                <div class="buffer-labels">
+                    <span>← Dequeue (Play)</span>
+                    <span>Enqueue (Download) →</span>
+                </div>
+            </div>
+
+            <!-- NETWORK SPEED -->
+            <div class="card">
+                <div class="card-title">Network Speed Simulator</div>
+                <div class="speed-options">
+                    <label class="speed-option">
+                        <input type="radio" name="speed" value="slow" onchange="setSpeed('slow')">
+                        Slow (1.5–2.5s)
+                    </label>
+                    <label class="speed-option">
+                        <input type="radio" name="speed" value="medium" checked onchange="setSpeed('medium')">
+                        Medium (0.5–1.0s)
+                    </label>
+                    <label class="speed-option">
+                        <input type="radio" name="speed" value="fast" onchange="setSpeed('fast')">
+                        Fast (0.1–0.3s)
+                    </label>
+                </div>
+                <div class="speed-hint">Change speed during playback to see buffering behavior</div>
+            </div>
+
+            <!-- STATS -->
+            <div class="card">
+                <div class="card-title">Statistics Dashboard</div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-value" id="statBuffer">0/10</div><div class="stat-label">Buffer Size</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statDownloaded">0</div><div class="stat-label">Downloaded</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statPlayed">0</div><div class="stat-label">Played</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statProgress">0.0%</div><div class="stat-label">Progress</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statSpeed">Medium</div><div class="stat-label">Net Speed</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statBufferEvents">0</div><div class="stat-label">Buffer Events</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div>
+            <!-- CHUNK GRID -->
+            <div class="card">
+                <div class="card-title">Chunk Download Visualization</div>
+                <div class="chunk-grid" id="chunkGrid"></div>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#2a2a4a;"></div>Pending</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--orange);"></div>Downloading</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-blue);"></div>Buffered</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div>Playing</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:var(--teal);"></div>Played</div>
+                </div>
+            </div>
+
+            <!-- ALGORITHM INFO -->
+            <div class="card">
+                <div class="card-title">DAA Concepts & Complexity</div>
+                <div class="algo-grid">
+                    <div class="algo-card">
+                        <h4>Queue (Buffer)</h4>
+                        <pre>FIFO data structure
+Enqueue: O(1)
+Dequeue: O(1)
+Space: O(k)</pre>
+                    </div>
+                    <div class="algo-card">
+                        <h4>Priority Queue</h4>
+                        <pre>Min-Heap by seq#
+Insert: O(log n)
+Extract: O(log n)
+Space: O(n)</pre>
+                    </div>
+                    <div class="algo-card">
+                        <h4>Greedy Algo</h4>
+                        <pre>Next-chunk-first
+Locally optimal
+Min buffer events
+Time: O(n log n)</pre>
+                    </div>
+                    <div class="algo-card">
+                        <h4>Binary Search</h4>
+                        <pre>Chunk lookup
+Sorted by seq#
+Time: O(log n)
+Space: O(1)</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    Video Chunk Streaming System — Design & Analysis of Algorithms Project &nbsp;|&nbsp; 
+    Queue · Priority Queue · Greedy Algorithm · Binary Search
+</div>
+
+<!-- ═══════════ JAVASCRIPT ═══════════ -->
+<script>
+// ══════════════════════════════════════════════════════════════
+//  CONFIGURATION & STATE
+// ══════════════════════════════════════════════════════════════
+
+const BUFFER_MAX = 10;
+const BUFFER_LOW = 2;
+const BUFFER_RESUME = 4;
+
+const SPEEDS = {
+    slow:   { min: 1500, max: 2500, name: 'Slow' },
+    medium: { min: 500,  max: 1000, name: 'Medium' },
+    fast:   { min: 100,  max: 300,  name: 'Fast' }
+};
+
+let totalChunks = 30;
+let currentSpeed = 'medium';
+
+// Chunk statuses: 'pending', 'downloading', 'buffered', 'playing', 'played'
+let chunks = [];
+let buffer = [];          // Queue (FIFO)
+let priorityQueue = [];   // Min-heap (simulated)
+let nextPlaySeq = 0;
+let nextDownloadSeq = 0;
+let chunksDownloaded = 0;
+let chunksPlayed = 0;
+let bufferingEvents = 0;
+let isPlaying = false;
+let isPaused = false;
+let isBuffering = false;
+let isFinished = false;
+
+let downloadTimer = null;
+let playbackTimer = null;
+let uiTimer = null;
+
+// ══════════════════════════════════════════════════════════════
+//  INITIALIZATION
+// ══════════════════════════════════════════════════════════════
+
+function initChunks() {
+    chunks = [];
+    for (let i = 0; i < totalChunks; i++) {
+        chunks.push({ seq: i, status: 'pending' });
+    }
+    buildChunkGrid();
+    buildBufferSlots();
+    updateUI();
+}
+
+function buildChunkGrid() {
+    const grid = document.getElementById('chunkGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < totalChunks; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'chunk-cell pending';
+        cell.id = 'chunk-' + i;
+        cell.title = 'Chunk ' + i + ' — Pending';
+        grid.appendChild(cell);
+    }
+}
+
+function buildBufferSlots() {
+    const container = document.getElementById('bufferSlots');
+    container.innerHTML = '';
+    for (let i = 0; i < BUFFER_MAX; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'buffer-slot empty';
+        slot.id = 'bslot-' + i;
+        container.appendChild(slot);
+    }
+}
+
+function updateChunkCount() {
+    totalChunks = parseInt(document.getElementById('chunkCountSlider').value);
+    document.getElementById('chunkCountVal').textContent = totalChunks;
+    if (!isPlaying && !isPaused) initChunks();
+}
+
+function setSpeed(speed) {
+    currentSpeed = speed;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PRIORITY QUEUE (Min-Heap) — for greedy scheduling
+// ══════════════════════════════════════════════════════════════
+
+function heapPush(heap, val) {
+    heap.push(val);
+    let i = heap.length - 1;
+    while (i > 0) {
+        const parent = Math.floor((i - 1) / 2);
+        if (heap[parent] > heap[i]) {
+            [heap[parent], heap[i]] = [heap[i], heap[parent]];
+            i = parent;
+        } else break;
+    }
+}
+
+function heapPop(heap) {
+    if (heap.length === 0) return null;
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length > 0) {
+        heap[0] = last;
+        let i = 0;
+        while (true) {
+            let smallest = i;
+            const left = 2 * i + 1, right = 2 * i + 2;
+            if (left < heap.length && heap[left] < heap[smallest]) smallest = left;
+            if (right < heap.length && heap[right] < heap[smallest]) smallest = right;
+            if (smallest !== i) {
+                [heap[i], heap[smallest]] = [heap[smallest], heap[i]];
+                i = smallest;
+            } else break;
+        }
+    }
+    return top;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  BINARY SEARCH — chunk lookup by sequence number
+// ══════════════════════════════════════════════════════════════
+
+function binarySearchChunk(seq) {
+    let low = 0, high = chunks.length - 1;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        if (chunks[mid].seq === seq) return chunks[mid];
+        else if (chunks[mid].seq < seq) low = mid + 1;
+        else high = mid - 1;
+    }
+    return null;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  GREEDY SCHEDULER — always download next sequential chunk
+// ══════════════════════════════════════════════════════════════
+
+function scheduleNextDownload() {
+    // Greedy: pick smallest seq# from priority queue
+    while (priorityQueue.length > 0) {
+        const seq = heapPop(priorityQueue);
+        const chunk = binarySearchChunk(seq);
+        if (chunk && chunk.status === 'pending') {
+            return chunk;
+        }
+    }
+    return null;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DOWNLOAD SIMULATION (Background)
+// ══════════════════════════════════════════════════════════════
+
+function startDownloading() {
+    // Initialize priority queue with all pending chunks
+    priorityQueue = [];
+    for (const c of chunks) {
+        if (c.status === 'pending') heapPush(priorityQueue, c.seq);
+    }
+    downloadNext();
+}
+
+function downloadNext() {
+    if (!isPlaying || isPaused) return;
+
+    const chunk = scheduleNextDownload();
+    if (!chunk) return; // All downloaded
+
+    chunk.status = 'downloading';
+    updateChunkCell(chunk.seq);
+
+    const speed = SPEEDS[currentSpeed];
+    const delay = speed.min + Math.random() * (speed.max - speed.min);
+
+    downloadTimer = setTimeout(() => {
+        if (!isPlaying) return;
+
+        // Enqueue into buffer (FIFO)
+        chunk.status = 'buffered';
+        buffer.push(chunk);
+        chunksDownloaded++;
+        updateChunkCell(chunk.seq);
+
+        // Check if buffering can stop
+        if (isBuffering && buffer.length >= BUFFER_RESUME) {
+            isBuffering = false;
+            document.getElementById('bufferingOverlay').classList.remove('active');
+            document.getElementById('videoStatus').textContent = '▶ Playing...';
+            startPlayback();
+        }
+
+        downloadNext(); // Continue downloading
+    }, delay);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PLAYBACK — consume from buffer queue
+// ══════════════════════════════════════════════════════════════
+
+function startPlayback() {
+    if (playbackTimer) clearInterval(playbackTimer);
+    playbackTimer = setInterval(() => {
+        if (!isPlaying || isPaused || isBuffering) return;
+
+        if (buffer.length === 0) {
+            if (chunksPlayed >= totalChunks) {
+                finishPlayback();
+                return;
+            }
+            // Buffer empty — enter buffering state
+            isBuffering = true;
+            bufferingEvents++;
+            document.getElementById('bufferingOverlay').classList.add('active');
+            document.getElementById('videoStatus').textContent = '⟳ Buffering...';
+            return;
+        }
+
+        // Dequeue from buffer (FIFO) — O(1)
+        const chunk = buffer.shift();
+        chunk.status = 'playing';
+        updateChunkCell(chunk.seq);
+
+        // Mark previous as played
+        if (nextPlaySeq > 0) {
+            const prev = binarySearchChunk(nextPlaySeq - 1);
+            if (prev && prev.status === 'playing') {
+                prev.status = 'played';
+                updateChunkCell(prev.seq);
+            }
+        }
+
+        chunksPlayed++;
+        nextPlaySeq = chunk.seq + 1;
+
+        // Check low buffer
+        if (buffer.length <= BUFFER_LOW && chunksDownloaded < totalChunks) {
+            // Low buffer warning (doesn't pause yet — only if empty)
+        }
+
+        if (chunksPlayed >= totalChunks) {
+            chunk.status = 'played';
+            updateChunkCell(chunk.seq);
+            finishPlayback();
+        }
+    }, 500);
+}
+
+function finishPlayback() {
+    isPlaying = false;
+    isFinished = true;
+    clearTimeout(downloadTimer);
+    clearInterval(playbackTimer);
+
+    // Mark any remaining playing chunks as played
+    chunks.forEach(c => { if (c.status === 'playing') { c.status = 'played'; updateChunkCell(c.seq); }});
+
+    document.getElementById('bufferingOverlay').classList.remove('active');
+    document.getElementById('videoStatus').textContent = '✓ Playback Complete!';
+    document.getElementById('btnPlay').disabled = false;
+    document.getElementById('btnPause').disabled = true;
+    document.getElementById('btnStop').disabled = true;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CONTROLS
+// ══════════════════════════════════════════════════════════════
+
+function handlePlay() {
+    if (isFinished) handleReset();
+
+    isPlaying = true;
+    isPaused = false;
+    isFinished = false;
+
+    document.getElementById('btnPlay').disabled = true;
+    document.getElementById('btnPause').disabled = false;
+    document.getElementById('btnStop').disabled = false;
+    document.getElementById('videoStatus').textContent = '▶ Playing...';
+    document.getElementById('videoInfo').textContent =
+        totalChunks + ' chunks × 512 KB = ' + ((totalChunks * 512) / 1024).toFixed(1) + ' MB total';
+
+    startDownloading();
+
+    // Start playback after brief initial buffer fill
+    setTimeout(() => {
+        if (buffer.length > 0) {
+            startPlayback();
+        } else {
+            isBuffering = true;
+            bufferingEvents++;
+            document.getElementById('bufferingOverlay').classList.add('active');
+            document.getElementById('videoStatus').textContent = '⟳ Buffering...';
+        }
+    }, 800);
+
+    // Start UI refresh
+    if (uiTimer) clearInterval(uiTimer);
+    uiTimer = setInterval(updateUI, 150);
+}
+
+function handlePause() {
+    if (isPaused) {
+        // Resume
+        isPaused = false;
+        document.getElementById('btnPause').textContent = '⏸ Pause';
+        document.getElementById('videoStatus').textContent = '▶ Playing...';
+        downloadNext();
+        if (!isBuffering) startPlayback();
+    } else {
+        isPaused = true;
+        document.getElementById('btnPause').textContent = '▶ Resume';
+        document.getElementById('videoStatus').textContent = '⏸ Paused';
+        clearTimeout(downloadTimer);
+        clearInterval(playbackTimer);
+    }
+}
+
+function handleStop() {
+    isPlaying = false;
+    isPaused = false;
+    clearTimeout(downloadTimer);
+    clearInterval(playbackTimer);
+    clearInterval(uiTimer);
+
+    document.getElementById('bufferingOverlay').classList.remove('active');
+    document.getElementById('videoStatus').textContent = '⏹ Stopped';
+    document.getElementById('btnPlay').disabled = false;
+    document.getElementById('btnPause').disabled = true;
+    document.getElementById('btnStop').disabled = true;
+    document.getElementById('btnPause').textContent = '⏸ Pause';
+}
+
+function handleReset() {
+    handleStop();
+    buffer = [];
+    priorityQueue = [];
+    nextPlaySeq = 0;
+    nextDownloadSeq = 0;
+    chunksDownloaded = 0;
+    chunksPlayed = 0;
+    bufferingEvents = 0;
+    isBuffering = false;
+    isFinished = false;
+    initChunks();
+    document.getElementById('videoStatus').textContent = 'Configure simulation and click Play';
+    document.getElementById('videoInfo').textContent = '';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressText').textContent = '0% — Waiting to start';
+}
+
+// ══════════════════════════════════════════════════════════════
+//  UI UPDATES
+// ══════════════════════════════════════════════════════════════
+
+function updateChunkCell(seq) {
+    const cell = document.getElementById('chunk-' + seq);
+    if (!cell) return;
+    const chunk = chunks[seq];
+    cell.className = 'chunk-cell ' + ({
+        pending: 'pending',
+        downloading: 'downloading',
+        buffered: 'buffered',
+        playing: 'playing-chunk',
+        played: 'played'
+    }[chunk.status] || 'pending');
+    cell.title = 'Chunk ' + seq + ' — ' + chunk.status.charAt(0).toUpperCase() + chunk.status.slice(1);
+}
+
+function updateUI() {
+    // Buffer slots
+    for (let i = 0; i < BUFFER_MAX; i++) {
+        const slot = document.getElementById('bslot-' + i);
+        if (i === 0 && buffer.length > 0) {
+            slot.className = 'buffer-slot playing';
+            slot.textContent = '▶';
+        } else if (i < buffer.length) {
+            slot.className = 'buffer-slot filled';
+            slot.textContent = '●';
+        } else {
+            slot.className = 'buffer-slot empty';
+            slot.textContent = '';
+        }
+    }
+
+    // Stats
+    document.getElementById('statBuffer').textContent = buffer.length + '/' + BUFFER_MAX;
+    document.getElementById('statDownloaded').textContent = chunksDownloaded + '/' + totalChunks;
+    document.getElementById('statPlayed').textContent = chunksPlayed + '/' + totalChunks;
+    const pct = totalChunks > 0 ? (chunksPlayed / totalChunks * 100) : 0;
+    document.getElementById('statProgress').textContent = pct.toFixed(1) + '%';
+    document.getElementById('statSpeed').textContent = SPEEDS[currentSpeed].name;
+    document.getElementById('statBufferEvents').textContent = bufferingEvents;
+
+    // Progress bar
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent =
+        pct.toFixed(1) + '% — Chunks played: ' + chunksPlayed + '/' + totalChunks;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+initChunks();
+</script>
+
+</body>
+</html>
